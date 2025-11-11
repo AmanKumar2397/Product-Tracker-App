@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #fafafa;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 5px;
+      font-size: 14px;
+    }
+    .category {
+      margin: 20px 0;
+    }
+    .category h2 {
+      color: #444;
+    }
+    li {
+      margin: 5px 0;
+    }
+    button.delete-btn {
+      background-color: crimson;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    button.delete-btn:hover {
+      background-color: darkred;
+    }
+  </style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <form id="expenseForm">
+    <input type="number" id="price" placeholder="Selling Price" required />
+    <input type="text" id="product" placeholder="Product Name" required />
+    <select id="category" required>
+      <option value="">Choose a Category</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Food">Food</option>
+      <option value="Skincare">Skincare</option>
+    </select>
+    <button type="submit">Add Product</button>
+  </form>
+
+  <div id="productList">
+    <div class="category">
+      <h2>Electronic Items</h2>
+      <ul id="electronicsList"></ul>
+    </div>
+
+    <div class="category">
+      <h2>Food Items</h2>
+      <ul id="foodList"></ul>
+    </div>
+
+    <div class="category">
+      <h2>Skincare Items</h2>
+      <ul id="skincareList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("expenseForm");
+    const priceInput = document.getElementById("price");
+    const productInput = document.getElementById("product");
+    const categorySelect = document.getElementById("category");
+
+    form.addEventListener("submit", addProduct);
+
+    document.addEventListener("DOMContentLoaded", loadProducts);
+
+    function addProduct(e) {
+      e.preventDefault();
+      const price = priceInput.value;
+      const product = productInput.value;
+      const category = categorySelect.value;
+
+      const productObj = { id: Date.now(), price, product, category };
+
+      // Save to localStorage
+      const products = JSON.parse(localStorage.getItem("products")) || [];
+      products.push(productObj);
+      localStorage.setItem("products", JSON.stringify(products));
+
+      displayProduct(productObj);
+      form.reset();
+    }
+
+    function displayProduct({ id, price, product, category }) {
+      const li = document.createElement("li");
+      li.textContent = `${price} - ${category} - ${product} `;
+      
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete Order";
+      deleteBtn.className = "delete-btn";
+      deleteBtn.onclick = () => deleteProduct(id, li);
+      li.appendChild(deleteBtn);
+
+      if (category === "Electronics") {
+        document.getElementById("electronicsList").appendChild(li);
+      } else if (category === "Food") {
+        document.getElementById("foodList").appendChild(li);
+      } else if (category === "Skincare") {
+        document.getElementById("skincareList").appendChild(li);
+      }
+    }
+
+    function loadProducts() {
+      const products = JSON.parse(localStorage.getItem("products")) || [];
+      products.forEach(displayProduct);
+    }
+
+    function deleteProduct(id, liElement) {
+      liElement.remove();
+      let products = JSON.parse(localStorage.getItem("products")) || [];
+      products = products.filter((item) => item.id !== id);
+      localStorage.setItem("products", JSON.stringify(products));
+    }
+  </script>
+</body>
+</html>
